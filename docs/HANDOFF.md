@@ -42,3 +42,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs hk-mortgage-stress
 
 ## 已知限制與下一步
 - 轉正（移除 `Beta`）前須補齊全 18 語系 UI 翻譯與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T20:25:06.519Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/hk-mortgage-stress（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/hk-mortgage-stress/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs hk-mortgage-stress --sync --queue` 投遞至 `webApps` 待合批收錄。
