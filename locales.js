@@ -90,7 +90,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "HK Mortgage LTV & MIP ({buyer})\nPrice: HK${price}M · LTV: {ltv}% · Base Loan: {baseLoan}\nMIP Premium: {mip} · Total Loan: {totalLoan}\nUpfront Cash: {upfront}\nMonthly ({rate}%, {yrs}Y): {pmt}/mo · DTI: {dti}% (50% cap: {status})"
+    "summaryTemplate": "HK Mortgage LTV & MIP ({buyer})\nPrice: HK${price}M · LTV: {ltv}% · Base Loan: {baseLoan}\nMIP Premium: {mip} · Total Loan: {totalLoan}\nUpfront Cash: {upfront}\nMonthly ({rate}%, {yrs}Y): {pmt}/mo · DTI: {dti}% (50% cap: {status})",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -179,7 +180,8 @@ const messages = {
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
     "updateFailed": "更新失敗，請確認連線後再試。",
-    "summaryTemplate": "香港按揭成數與按保試算（{buyer}）\n樓價：HK${price}M · 成數：{ltv}% · 基本貸款：{baseLoan}\n按保保費：{mip} · 總貸款：{totalLoan}\n首期及現金：{upfront}\n月供（{rate}%，{yrs}年）：{pmt}/月 · DTI：{dti}%（50%上限：{status}）"
+    "summaryTemplate": "香港按揭成數與按保試算（{buyer}）\n樓價：HK${price}M · 成數：{ltv}% · 基本貸款：{baseLoan}\n按保保費：{mip} · 總貸款：{totalLoan}\n首期及現金：{upfront}\n月供（{rate}%，{yrs}年）：{pmt}/月 · DTI：{dti}%（50%上限：{status}）",
+    "shareApp": "分享這個 App"
   }
 };
 
