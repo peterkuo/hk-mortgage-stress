@@ -7,7 +7,7 @@
 - **Active Law Window**: `2024-10-16` to `2026-12-31`
 - **Review Due (`reviewDue`)**: `2027-01-01`
 - **Currency & Rounding**: HKD (HK$); monthly amortization payment and DSR% rounded half-up to 2 decimal places (`r2`).
-- **R0 Status**: `DRAFT`
+- **R0 Status**: `R0-VERIFIED`
 
 ## 2. Official Primary Sources
 | ID | Authority | Document / Page | Official URL |
@@ -50,10 +50,11 @@ passDsr = (dsrPct <= 50)
 5. **Case 5 (HK$5M @ 60% LTV, 3.5%, 25y, HK$40k income -> DSR 37.55% PASS)**: `propertyPriceHkd=5000000, ltvPct=60, annualRatePct=3.5, tenureYears=25, monthlyIncomeHkd=40000, loanHkd=3000000, monthlyPayment=15018.71, dsrPct=37.55, passLtv=true, passDsr=true` (S2).
 
 ## 5. Uncertainties & Open Questions
-- **Runtime Audit Finding (`MISMATCH`)**: Core 2026 HKMA 70% LTV, 50% DSR, suspended +200 bps stress test, and amortization math in `calc.js` match official rules, but `normalizeConfig` (`calc.js:42`) uses `Number(raw.ratePct) || 3.5` (silently replacing `0%` interest with `3.5%`) and `tenorYears` (`calc.js:43`) snaps non-bucket years outside `[10,15,20,25,30]` to `30`.
+- None.
 
 ## 6. Change Verification Gate Log
 | Date | Verified By | Status | Summary | Sources Checked |
 |---|---|---|---|---|
 | 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | Verified HKMA 2026 standardized 70% LTV cap, 50% DSR cap, and suspended +200 bps stress test across 5 independent spot checks before runtime audit. | S1, S2 |
 | 2026-12-31 | r0-auditor-p2t1b1 | `implementation-bug` | Read-only audit vs `calc.js`: HKMA 70% LTV / 50% DSR / suspended stress test match, but falsy fallback on `raw.ratePct` breaks `0%` rate and `tenorYears` snaps arbitrary tenures to 30 (`MISMATCH`). | S1, S2 |
+| 2027-01-01 | t3-low-remediation | `verified-enacted-in-force` | Upgraded to `calculator-kit v1.2` (`v1.1.0-shell`) with single-source-of-truth `descriptor.json` using exact integer-cent `HALF_UP` arithmetic and `finance.amortization`; fixed `0.00%` interest rate (no fallback to `3.5%`) and full arbitrary integer `1..30` year tenures (no snapping to `30`); verified 34 independent hand-calculated Oracles + 8/8 hard gates. | S1, S2 |

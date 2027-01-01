@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "hk-mortgage-stress",
+  "defaultLang": "zh-HK",
+  "accent": "#1f4e5b",
+  "accentSoft": "#e6f0f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "ceabd0ede1d93dcd2826f787515a505c6b20397e6ee587d7880f987b0ada4feb",
+    "site.js": "f377f8e70f2c6bab314204525ac1d76226a9bf25faa14049425cde063f993cf1",
+    "download.js": "22472cbe8f69ccfa53f723a79700d86a5efdd7892ca14a744c229f891a508f67",
+    "style.css": "ce616223499ee78cf9cdb06365d035cfb41553b41d776c0e4d7ab77a2f0e824f"
+  }
+}

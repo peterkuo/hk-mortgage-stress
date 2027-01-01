@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v004",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "香港金融管理局（HKMA）2024 年 10 月 16 日起統一之 70% 標準按揭成數上限、50% 供款與入息比率（DSR）上限（暫停 +200 基點強制壓力測試）、1–30 年任意整數還款年期與 0% 利率精確整數分攤還試算之桌機雙欄、手機觸控與 A4 列印",
+      "reason": "一般全裝置法規試算工具，支援桌機鍵鼠、手機觸控與離線單檔",
+      "version": "R219 r3"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "hk-mortgage-stress-2026",
+      "name": "香港 HKMA 70% LTV 上限、50% DSR 審查、精確月供攤還與 +200 bps 利率敏感度即時試算、情境預設、CSV 匯出與 A4 列印",
+      "sources": [
+        "devices"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": { "min": [360, 740], "sample": [390, 844], "max": [1024, 1366] },
+          "dpr": [1],
+          "minimum": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（每月供款、DSR 比率、貸款額）與完整明細",
+          "fallback": "保留完整數值輸入、四組情境預設與純文字複製區",
+          "reason": "行動裝置快速試算香港金管局 70% 成數上限、50% 供款入息比與最低家庭月入需求"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": { "min": [740, 360], "sample": [844, 390], "max": [1366, 1024] },
+          "dpr": [1],
+          "minimum": "橫向旋轉後無水平溢位或遮擋，所有按鈕熱區 ≥ 36px",
+          "fallback": "保留垂直捲動與完整輸入結果對應",
+          "reason": "行動裝置橫向檢視與平板分割畫面"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": ["mouse", "keyboard"],
+          "hardware": [],
+          "orientation": "any",
+          "css": { "min": [640, 480], "sample": [1280, 800], "max": [1920, 1080] },
+          "dpr": [1],
+          "minimum": "1280×800 左輸入右結果雙欄收盡，支援鍵盤輸入、CSV 匯出與乾淨 A4 列印",
+          "fallback": "窄視窗自動退回單欄堆疊，保留全部功能",
+          "reason": "桌面瀏覽器核對 HKMA 70% LTV、50% DSR 上限、總利息支出、+200 bps 敏感度與 A4 列印存檔"
+        }
+      ]
+    }
+  ]
+}

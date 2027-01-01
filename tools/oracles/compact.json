@@ -1,0 +1,154 @@
+{
+  "appId": "hk-mortgage-stress",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "propertyPriceHkd": "8000000.00",
+    "ltvPct": "70.00",
+    "annualRatePct": "3.50",
+    "tenureYears": "30",
+    "monthlyIncomeHkd": "60000.00",
+    "otherDebtHkd": "0.00"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "8,000,000.00",
+        null
+      ],
+      "min": "1",
+      "max": "100000000000",
+      "extra": [
+        ["0.01", 1],
+        ["8000000.00", 800000000],
+        ["15000000.00", 1500000000],
+        ["-1.00", null],
+        ["0.00", null],
+        ["8000000.123", null]
+      ],
+      "basis": "HKMA propertyPriceHkd strict positive HKD parser (0.01..1000000000.00, 2dp cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "propertyPriceField": {
+        "field": "propertyPriceHkd",
+        "outputId": "loanHkdCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["10000000.00", 700000000],
+        "cases": [["", null], ["0.00", null], ["-100.00", null], ["8,000,000.00", null], ["8000000.123", null]],
+        "basis": "Property price must be > 0 HKD, ungrouped, <= 2 decimal places"
+      },
+      "ltvPctField": {
+        "field": "ltvPct",
+        "outputId": "passLtv",
+        "evaluationDate": "2026-06-01",
+        "valid": ["70.00", true],
+        "cases": [["", null], ["-1.00", null], ["100.01", null], ["70.123", null]],
+        "basis": "LTV ratio must be within 0.00..100.00%"
+      },
+      "annualRateField": {
+        "field": "annualRatePct",
+        "outputId": "monthlyPaymentCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["0.00", 1555556],
+        "cases": [["", null], ["-0.01", null], ["50.01", null], ["3.505", null]],
+        "basis": "Annual interest rate must be >= 0.00% (0.00% accepted without fallback to 3.50%)"
+      },
+      "tenureYearsField": {
+        "field": "tenureYears",
+        "outputId": "monthlyPaymentCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["17", 3646162],
+        "cases": [["", null], ["0", null], ["31", null], ["15.5", null]],
+        "basis": "Tenure must be integer 1..30 years (arbitrary integer years accepted without snapping to 30)"
+      },
+      "monthlyIncomeField": {
+        "field": "monthlyIncomeHkd",
+        "outputId": "dsrBps",
+        "evaluationDate": "2026-06-01",
+        "valid": ["50000.00", 5029],
+        "cases": [["", null], ["0.00", null], ["-5000.00", null], ["60,000.00", null]],
+        "basis": "Monthly income must be > 0 HKD, ungrouped, <= 2 decimal places"
+      },
+      "otherDebtField": {
+        "field": "otherDebtHkd",
+        "outputId": "totalMonthlyDebtCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["5000.00", 3014650],
+        "cases": [["", null], ["-1.00", null], ["5,000.00", null]],
+        "basis": "Other monthly debt must be >= 0.00 HKD, ungrouped, <= 2 decimal places"
+      }
+    },
+    "boundaries": {
+      "ltv70CapCliff": {
+        "field": "ltvPct",
+        "outputId": "passLtv",
+        "evaluationDate": "2026-06-01",
+        "before": ["69.99", true],
+        "at": ["70.00", true],
+        "after": ["70.01", false],
+        "basis": "HKMA Oct 2024 standardized 70% LTV baseline cap: <= 70.00% PASS, > 70.00% FAIL (needs MIP)"
+      },
+      "dsr50CapCliff": {
+        "field": "monthlyIncomeHkd",
+        "outputId": "passDsr",
+        "evaluationDate": "2026-06-01",
+        "before": ["50287.00", false],
+        "at": ["50293.00", true],
+        "after": ["50300.00", true],
+        "basis": "HKMA 50% DSR limit cliff on HK$25,146.50 payment: income 50,287 -> 50.01% FAIL; income >= 50,293 -> <= 50.00% PASS"
+      },
+      "zeroRateCliff": {
+        "field": "annualRatePct",
+        "outputId": "monthlyPaymentCents",
+        "evaluationDate": "2026-06-01",
+        "before": ["0.00", 1555556],
+        "at": ["0.01", 1557897],
+        "after": ["0.02", 1560240],
+        "basis": "0% interest rate uses exact straight-line principal / n without falsy fallback to 3.5%"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: HK$8M @ 70% LTV, 3.5%, 30y, HK$60k -> DSR 41.91% PASS", {}, {"loanHkdCents": 560000000, "downPaymentHkdCents": 240000000, "monthlyPaymentCents": 2514650, "dsrBps": 4191, "passLtv": true, "passDsr": true, "passAll": true, "needsMip": false, "maxAllowableDebtCents": 3000000, "dsrHeadroomCents": 485350, "minMonthlyIncomeCents": 5029300}, "5.6M @ 3.5%/30y -> 25,146.50/mo; DSR=25146.5/60000=41.91%; passLtv=true, passDsr=true"],
+    ["O02", "LAW-SPEC Case 2: HK$8M @ 70% LTV, 3.5%, 30y, HK$50k -> DSR 50.29% FAIL", {"monthlyIncomeHkd": "50000.00"}, {"loanHkdCents": 560000000, "monthlyPaymentCents": 2514650, "dsrBps": 5029, "passLtv": true, "passDsr": false, "passAll": false, "maxAllowableDebtCents": 2500000, "dsrHeadroomCents": -14650, "minMonthlyIncomeCents": 5029300}, "25,146.50/50,000=50.29% > 50% DSR cap -> FAIL"],
+    ["O03", "LAW-SPEC Case 3: HK$8M @ 75% LTV without MIP, 3.5%, 30y, HK$80k -> passLtv=false", {"ltvPct": "75.00", "monthlyIncomeHkd": "80000.00"}, {"loanHkdCents": 600000000, "downPaymentHkdCents": 200000000, "monthlyPaymentCents": 2694268, "dsrBps": 3368, "passLtv": false, "passDsr": true, "passAll": false, "needsMip": true}, "6M @ 3.5%/30y -> 26,942.68/mo; DSR=33.68% PASS, LTV=75%>70% FAIL"],
+    ["O04", "LAW-SPEC Case 4: HK$15M @ 70% LTV, 4.0%, 30y, HK$100k -> DSR 50.13% FAIL", {"propertyPriceHkd": "15000000.00", "annualRatePct": "4.00", "monthlyIncomeHkd": "100000.00"}, {"loanHkdCents": 1050000000, "downPaymentHkdCents": 450000000, "monthlyPaymentCents": 5012861, "dsrBps": 5013, "passLtv": true, "passDsr": false, "passAll": false}, "10.5M @ 4.0%/30y -> 50,128.61/mo; DSR=50.13% FAIL"],
+    ["O05", "LAW-SPEC Case 5: HK$5M @ 60% LTV, 3.5%, 25y, HK$40k -> DSR 37.55% PASS", {"propertyPriceHkd": "5000000.00", "ltvPct": "60.00", "tenureYears": "25", "monthlyIncomeHkd": "40000.00"}, {"loanHkdCents": 300000000, "downPaymentHkdCents": 200000000, "monthlyPaymentCents": 1501871, "dsrBps": 3755, "passLtv": true, "passDsr": true, "passAll": true}, "3M @ 3.5%/25y -> 15,018.71/mo; DSR=37.55% PASS"],
+    ["O06", "Section 5 Fix: 0.00% interest rate (6M @ 70%, 30y, 50k)", {"propertyPriceHkd": "6000000.00", "annualRatePct": "0.00", "monthlyIncomeHkd": "50000.00"}, {"loanHkdCents": 420000000, "monthlyPaymentCents": 1166667, "dsrBps": 2333, "passLtv": true, "passDsr": true, "passAll": true}, "4.2M / 360 = 11,666.67/mo (zero-rate formula, no fallback to 3.5%)"],
+    ["O07", "Section 5 Fix: 0.00% interest rate exact divisor (3.6M @ 50%, 15y, 30k)", {"propertyPriceHkd": "3600000.00", "ltvPct": "50.00", "annualRatePct": "0.00", "tenureYears": "15", "monthlyIncomeHkd": "30000.00"}, {"loanHkdCents": 180000000, "monthlyPaymentCents": 1000000, "dsrBps": 3333, "passLtv": true, "passDsr": true, "passAll": true}, "1.8M / 180 = 10,000.00/mo exact; DSR=33.33%"],
+    ["O08", "Section 5 Fix: 1-year non-bucket tenure @ 0% (1.2M @ 50%, 1y, 100k)", {"propertyPriceHkd": "1200000.00", "ltvPct": "50.00", "annualRatePct": "0.00", "tenureYears": "1", "monthlyIncomeHkd": "100000.00"}, {"loanHkdCents": 60000000, "monthlyPaymentCents": 5000000, "dsrBps": 5000, "passLtv": true, "passDsr": true, "passAll": true, "dsrHeadroomCents": 0}, "600k / 12 = 50,000.00/mo; DSR=50.00% exact PASS"],
+    ["O09", "Section 5 Fix: 17-year non-bucket tenure @ 0% (8M @ 70%, 17y, 60k)", {"annualRatePct": "0.00", "tenureYears": "17"}, {"loanHkdCents": 560000000, "monthlyPaymentCents": 2745098, "dsrBps": 4575, "passLtv": true, "passDsr": true, "passAll": true}, "5.6M / 204 = 27,450.98/mo; DSR=45.75% PASS (not snapped to 30y)"],
+    ["O10", "Section 5 Fix: 7-year non-bucket tenure @ 0% (4.2M @ 50%, 7y, 50k)", {"propertyPriceHkd": "4200000.00", "ltvPct": "50.00", "annualRatePct": "0.00", "tenureYears": "7", "monthlyIncomeHkd": "50000.00"}, {"loanHkdCents": 210000000, "monthlyPaymentCents": 2500000, "dsrBps": 5000, "passLtv": true, "passDsr": true, "passAll": true, "dsrHeadroomCents": 0}, "2.1M / 84 = 25,000.00/mo exact; DSR=50.00% PASS"],
+    ["O11", "Edge: 0% LTV cash purchase (no loan, HK$0 monthly payment)", {"ltvPct": "0.00"}, {"loanHkdCents": 0, "downPaymentHkdCents": 800000000, "monthlyPaymentCents": 0, "dsrBps": 0, "passLtv": true, "passDsr": true, "passAll": true, "needsMip": false}, "0% LTV -> loan=0, down=8M, pmt=0, DSR=0% PASS"],
+    ["O12", "LTV cliff BEFORE: 69.99% LTV (10M @ 0%, 20y, 60k)", {"propertyPriceHkd": "10000000.00", "ltvPct": "69.99", "annualRatePct": "0.00", "tenureYears": "20"}, {"loanHkdCents": 699900000, "monthlyPaymentCents": 2916250, "dsrBps": 4860, "passLtv": true, "passDsr": true, "passAll": true, "needsMip": false}, "69.99% <= 70% PASS; 6,999,000/240 = 29,162.50"],
+    ["O13", "LTV cliff AT: 70.00% LTV (10M @ 0%, 20y, 60k)", {"propertyPriceHkd": "10000000.00", "ltvPct": "70.00", "annualRatePct": "0.00", "tenureYears": "20"}, {"loanHkdCents": 700000000, "monthlyPaymentCents": 2916667, "dsrBps": 4861, "passLtv": true, "passDsr": true, "passAll": true, "needsMip": false}, "70.00% <= 70% PASS; 7,000,000/240 = 29,166.67"],
+    ["O14", "LTV cliff AFTER: 70.01% LTV (10M @ 0%, 20y, 60k)", {"propertyPriceHkd": "10000000.00", "ltvPct": "70.01", "annualRatePct": "0.00", "tenureYears": "20"}, {"loanHkdCents": 700100000, "monthlyPaymentCents": 2917083, "dsrBps": 4862, "passLtv": false, "passDsr": true, "passAll": false, "needsMip": true}, "70.01% > 70% FAIL baseline HKMA cap (needs MIP)"],
+    ["O15", "High LTV 90%: 6M @ 90%, 3.5%, 30y, 60k -> LTV FAIL, DSR PASS", {"propertyPriceHkd": "6000000.00", "ltvPct": "90.00"}, {"loanHkdCents": 540000000, "downPaymentHkdCents": 60000000, "monthlyPaymentCents": 2424841, "dsrBps": 4041, "passLtv": false, "passDsr": true, "passAll": false, "needsMip": true}, "5.4M @ 3.5%/30y -> 24,248.41/mo; LTV 90%>70% FAIL"],
+    ["O16", "Extreme LTV 100%: 5M @ 100%, 0%, 25y, 40k", {"propertyPriceHkd": "5000000.00", "ltvPct": "100.00", "annualRatePct": "0.00", "tenureYears": "25", "monthlyIncomeHkd": "40000.00"}, {"loanHkdCents": 500000000, "downPaymentHkdCents": 0, "monthlyPaymentCents": 1666667, "dsrBps": 4167, "passLtv": false, "passDsr": true, "passAll": false, "needsMip": true}, "100% LTV -> down=0, loan=5M, pmt=16,666.67, passLtv=false"],
+    ["O17", "DSR cliff AT: exact 50.00% PASS (1.2M @ 50%, 0%, 10y, 10k)", {"propertyPriceHkd": "1200000.00", "ltvPct": "50.00", "annualRatePct": "0.00", "tenureYears": "10", "monthlyIncomeHkd": "10000.00"}, {"loanHkdCents": 60000000, "monthlyPaymentCents": 500000, "dsrBps": 5000, "passLtv": true, "passDsr": true, "passAll": true, "dsrHeadroomCents": 0}, "5,000/10,000 = 50.00% exact PASS"],
+    ["O18", "DSR cliff AFTER: 50.01% FAIL (1.2M @ 50%, 0%, 10y, 9998)", {"propertyPriceHkd": "1200000.00", "ltvPct": "50.00", "annualRatePct": "0.00", "tenureYears": "10", "monthlyIncomeHkd": "9998.00"}, {"loanHkdCents": 60000000, "monthlyPaymentCents": 500000, "dsrBps": 5001, "passLtv": true, "passDsr": false, "passAll": false, "dsrHeadroomCents": -100}, "5,000/9,998 = 50.01% > 50% FAIL"],
+    ["O19", "DSR cliff BEFORE: 49.99% PASS (1.2M @ 50%, 0%, 10y, 10002)", {"propertyPriceHkd": "1200000.00", "ltvPct": "50.00", "annualRatePct": "0.00", "tenureYears": "10", "monthlyIncomeHkd": "10002.00"}, {"loanHkdCents": 60000000, "monthlyPaymentCents": 500000, "dsrBps": 4999, "passLtv": true, "passDsr": true, "passAll": true, "dsrHeadroomCents": 100}, "5,000/10,002 = 49.99% <= 50% PASS"],
+    ["O20", "Other monthly debt at exact 50.00% DSR PASS (8M @ 70%, 3.5%, 30y, 60k, debt=4853.50)", {"otherDebtHkd": "4853.50"}, {"monthlyPaymentCents": 2514650, "totalMonthlyDebtCents": 3000000, "dsrBps": 5000, "passLtv": true, "passDsr": true, "passAll": true, "dsrHeadroomCents": 0}, "25,146.50 + 4,853.50 = 30,000.00 / 60,000 = 50.00% PASS"],
+    ["O21", "Other monthly debt pushes DSR to 50.01% FAIL (debt=4860.00)", {"otherDebtHkd": "4860.00"}, {"monthlyPaymentCents": 2514650, "totalMonthlyDebtCents": 3000650, "dsrBps": 5001, "passLtv": true, "passDsr": false, "passAll": false, "dsrHeadroomCents": -650}, "25,146.50 + 4,860.00 = 30,006.50 / 60,000 = 50.01% FAIL"],
+    ["O22", "Dual FAIL: LTV 80% > 70% AND DSR 63.66% > 50% (10M @ 80%, 4%, 30y, 60k)", {"propertyPriceHkd": "10000000.00", "ltvPct": "80.00", "annualRatePct": "4.00"}, {"loanHkdCents": 800000000, "monthlyPaymentCents": 3819322, "dsrBps": 6366, "passLtv": false, "passDsr": false, "passAll": false, "needsMip": true}, "8M @ 4%/30y -> 38,193.22/mo; both LTV and DSR fail"],
+    ["O23", "Non-bucket 17y @ 3.5% (8M @ 70%, 17y, 80k)", {"tenureYears": "17", "monthlyIncomeHkd": "80000.00"}, {"loanHkdCents": 560000000, "monthlyPaymentCents": 3646162, "dsrBps": 4558, "passLtv": true, "passDsr": true, "passAll": true}, "5.6M @ 3.5%/17y (204m) -> 36,461.62/mo; DSR=45.58% PASS"],
+    ["O24", "Non-bucket 22y @ 3.5% (8M @ 70%, 22y, 70k)", {"tenureYears": "22", "monthlyIncomeHkd": "70000.00"}, {"loanHkdCents": 560000000, "monthlyPaymentCents": 3044607, "dsrBps": 4349, "passLtv": true, "passDsr": true, "passAll": true}, "5.6M @ 3.5%/22y (264m) -> 30,446.07/mo; DSR=43.49% PASS"],
+    ["O25", "Non-bucket 29y @ 3.25% (6M @ 70%, 29y, 45k)", {"propertyPriceHkd": "6000000.00", "annualRatePct": "3.25", "tenureYears": "29", "monthlyIncomeHkd": "45000.00"}, {"loanHkdCents": 420000000, "monthlyPaymentCents": 1865210, "dsrBps": 4145, "passLtv": true, "passDsr": true, "passAll": true}, "4.2M @ 3.25%/29y (348m) -> 18,652.10/mo; DSR=41.45% PASS"],
+    ["O26", "Non-bucket 12y @ 2.50% (4M @ 70%, 12y, 50k)", {"propertyPriceHkd": "4000000.00", "annualRatePct": "2.50", "tenureYears": "12", "monthlyIncomeHkd": "50000.00"}, {"loanHkdCents": 280000000, "monthlyPaymentCents": 2252682, "dsrBps": 4505, "passLtv": true, "passDsr": true, "passAll": true}, "2.8M @ 2.50%/12y (144m) -> 22,526.82/mo; DSR=45.05% PASS"],
+    ["O27", "Small flat HK$3.5M @ 70%, 3.5%, 30y, 25k -> PASS", {"propertyPriceHkd": "3500000.00", "monthlyIncomeHkd": "25000.00"}, {"loanHkdCents": 245000000, "monthlyPaymentCents": 1100159, "dsrBps": 4401, "passLtv": true, "passDsr": true, "passAll": true}, "2.45M @ 3.5%/30y -> 11,001.59/mo; DSR=44.01% PASS"],
+    ["O28", "Mid-tier HK$12M @ 70%, 3.75%, 30y, 85k -> PASS", {"propertyPriceHkd": "12000000.00", "annualRatePct": "3.75", "monthlyIncomeHkd": "85000.00"}, {"loanHkdCents": 840000000, "monthlyPaymentCents": 3890171, "dsrBps": 4577, "passLtv": true, "passDsr": true, "passAll": true}, "8.4M @ 3.75%/30y -> 38,901.71/mo; DSR=45.77% PASS"],
+    ["O29", "Luxury HK$30M @ 70%, 4.25%, 30y, 220k -> PASS", {"propertyPriceHkd": "30000000.00", "annualRatePct": "4.25", "monthlyIncomeHkd": "220000.00"}, {"loanHkdCents": 2100000000, "monthlyPaymentCents": 10330738, "dsrBps": 4696, "passLtv": true, "passDsr": true, "passAll": true}, "21M @ 4.25%/30y -> 103,307.38/mo; DSR=46.96% PASS"],
+    ["O30", "High rate 6.50%: 8M @ 70%, 6.50%, 30y, 80k -> PASS", {"annualRatePct": "6.50", "monthlyIncomeHkd": "80000.00"}, {"loanHkdCents": 560000000, "monthlyPaymentCents": 3539581, "dsrBps": 4424, "passLtv": true, "passDsr": true, "passAll": true}, "5.6M @ 6.50%/30y -> 35,395.81/mo; DSR=44.24% PASS"],
+    ["O31", "Low rate 2.25%: 8M @ 70%, 2.25%, 30y, 50k -> PASS", {"annualRatePct": "2.25", "monthlyIncomeHkd": "50000.00"}, {"loanHkdCents": 560000000, "monthlyPaymentCents": 2140578, "dsrBps": 4281, "passLtv": true, "passDsr": true, "passAll": true}, "5.6M @ 2.25%/30y -> 21,405.78/mo; DSR=42.81% PASS"],
+    ["O32", "Conservative 50% LTV 20y: 10M @ 50%, 3.5%, 20y, 60k -> PASS (eff date 2024-10-16)", {"propertyPriceHkd": "10000000.00", "ltvPct": "50.00", "tenureYears": "20"}, {"loanHkdCents": 500000000, "downPaymentHkdCents": 500000000, "monthlyPaymentCents": 2899799, "dsrBps": 4833, "passLtv": true, "passDsr": true, "passAll": true}, "Active window start 2024-10-16: 5M @ 3.5%/20y -> 28,997.99/mo; DSR=48.33% PASS", "2024-10-16"],
+    ["O33", "Other debt HK$5k pushes 8M/60k over 50% DSR (eff date 2026-12-31)", {"otherDebtHkd": "5000.00"}, {"monthlyPaymentCents": 2514650, "totalMonthlyDebtCents": 3014650, "dsrBps": 5024, "passLtv": true, "passDsr": false, "passAll": false, "dsrHeadroomCents": -14650}, "Active window end 2026-12-31: 25,146.50 + 5,000 = 30,146.50 -> DSR 50.24% FAIL", "2026-12-31"],
+    ["O34", "Suspended +200 bps stress test verification: base DSR 45.72% PASS even though +200 bps DSR is 57.81%", {"monthlyIncomeHkd": "55000.00"}, {"loanHkdCents": 560000000, "monthlyPaymentCents": 2514650, "dsrBps": 4572, "passLtv": true, "passDsr": true, "passAll": true, "stressMonthlyPaymentCents": 3179618, "stressDsrBps": 5781}, "HKMA suspended +200 bps test (S2): base DSR 45.72% PASSES even though informational +200 bps DSR is 57.81%"]
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "8,000,000.00",
+      null
+    ],
+    "min": "1",
+    "max": "100000000000",
+    "extra": [
+      [
+        "0.01",
+        1
+      ],
+      [
+        "8000000.00",
+        800000000
+      ],
+      [
+        "15000000.00",
+        1500000000
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "0.00",
+        null
+      ],
+      [
+        "8000000.123",
+        null
+      ]
+    ],
+    "basis": "HKMA propertyPriceHkd strict positive HKD parser (0.01..1000000000.00, 2dp cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "propertyPriceField": {
+      "field": "propertyPriceHkd",
+      "outputId": "loanHkdCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "10000000.00",
+        700000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "8,000,000.00",
+          null
+        ],
+        [
+          "8000000.123",
+          null
+        ]
+      ],
+      "basis": "Property price must be > 0 HKD, ungrouped, <= 2 decimal places"
+    },
+    "ltvPctField": {
+      "field": "ltvPct",
+      "outputId": "passLtv",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "70.00",
+        true
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "100.01",
+          null
+        ],
+        [
+          "70.123",
+          null
+        ]
+      ],
+      "basis": "LTV ratio must be within 0.00..100.00%"
+    },
+    "annualRateField": {
+      "field": "annualRatePct",
+      "outputId": "monthlyPaymentCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "0.00",
+        1555556
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "50.01",
+          null
+        ],
+        [
+          "3.505",
+          null
+        ]
+      ],
+      "basis": "Annual interest rate must be >= 0.00% (0.00% accepted without fallback to 3.50%)"
+    },
+    "tenureYearsField": {
+      "field": "tenureYears",
+      "outputId": "monthlyPaymentCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "17",
+        3646162
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "31",
+          null
+        ],
+        [
+          "15.5",
+          null
+        ]
+      ],
+      "basis": "Tenure must be integer 1..30 years (arbitrary integer years accepted without snapping to 30)"
+    },
+    "monthlyIncomeField": {
+      "field": "monthlyIncomeHkd",
+      "outputId": "dsrBps",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "50000.00",
+        5029
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-5000.00",
+          null
+        ],
+        [
+          "60,000.00",
+          null
+        ]
+      ],
+      "basis": "Monthly income must be > 0 HKD, ungrouped, <= 2 decimal places"
+    },
+    "otherDebtField": {
+      "field": "otherDebtHkd",
+      "outputId": "totalMonthlyDebtCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "5000.00",
+        3014650
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5,000.00",
+          null
+        ]
+      ],
+      "basis": "Other monthly debt must be >= 0.00 HKD, ungrouped, <= 2 decimal places"
+    }
+  },
+  "boundaries": {
+    "ltv70CapCliff": {
+      "field": "ltvPct",
+      "outputId": "passLtv",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "69.99",
+        true
+      ],
+      "at": [
+        "70.00",
+        true
+      ],
+      "after": [
+        "70.01",
+        false
+      ],
+      "basis": "HKMA Oct 2024 standardized 70% LTV baseline cap: <= 70.00% PASS, > 70.00% FAIL (needs MIP)"
+    },
+    "dsr50CapCliff": {
+      "field": "monthlyIncomeHkd",
+      "outputId": "passDsr",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "50287.00",
+        false
+      ],
+      "at": [
+        "50293.00",
+        true
+      ],
+      "after": [
+        "50300.00",
+        true
+      ],
+      "basis": "HKMA 50% DSR limit cliff on HK$25,146.50 payment: income 50,287 -> 50.01% FAIL; income >= 50,293 -> <= 50.00% PASS"
+    },
+    "zeroRateCliff": {
+      "field": "annualRatePct",
+      "outputId": "monthlyPaymentCents",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "0.00",
+        1555556
+      ],
+      "at": [
+        "0.01",
+        1557897
+      ],
+      "after": [
+        "0.02",
+        1560240
+      ],
+      "basis": "0% interest rate uses exact straight-line principal / n without falsy fallback to 3.5%"
+    }
+  }
+}

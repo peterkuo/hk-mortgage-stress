@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK" data-region="HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Hong Kong Mortgage LTV &amp; MIP Calculator — check HKMA 70% LTV caps, 80–90% HKMC Mortgage Insurance Programme (MIP) single premiums, and 50% DTI limit offline.">
+  <meta name="theme-color" content="#1f4e5b">
+  <meta name="description" content="Calculate Hong Kong HKMA 70% LTV cap, 50% Debt Servicing Ratio (DSR) limit, exact monthly amortization payment (including 0% rate and 1–30 year tenures), and +200 bps sensitivity reference offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="HK Mortgage LTV &amp; MIP">
-  <meta property="og:description" content="Calculate Hong Kong HKMA LTV caps, HKMC MIP premiums, down payment, and 50% DTI ratio locally offline.">
-  <title>HK Mortgage LTV &amp; MIP</title>
+  <meta property="og:title" content="香港按揭成數與供款入息比試算 (HKMA 2026)">
+  <meta property="og:description" content="Offline Hong Kong HKMA mortgage calculator: 70% LTV cap, 50% DSR limit, suspended +200 bps stress test, exact integer-cent amortization.">
+  <title>香港按揭成數與供款入息比試算 (HKMA 2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,244 +29,193 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">跳至試算表單</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">HK Mortgage LTV &amp; MIP</strong>
-          <span class="region-badge" data-text="regionBadge">HK Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V10l6-4.5L18 10v8M9.5 18v-4.5h5V18" fill="none"></path>
+          </svg>
+          <strong data-text="appName">香港按揭成數與 DSR 試算</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">金管局 70% 成數 · 50% 供款入息比 · 暫停 +2% 壓測</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">語言</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="zh-HK" selected>香港繁體</option>
+          <option value="zh-TW">台灣繁體</option>
+          <option value="en">EN</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="hk-mortgage-stress-offline.html" data-text="offlineSave" data-title="offlineTitle">離線版</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">關於</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Monthly Mortgage &amp; 50% DTI Check</span>
-        <span id="statusPill" class="status-pill" data-status="pass">Pass (DTI ≤ 50%)</span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">香港金管局 HKMA（2024-10-16 起統一 70% LTV 上限 · 50% DSR 上限 · +200 基點壓測已暫停）</span>
+    </div>
 
-      <div class="hero-split">
-        <div class="hero-primary">
-          <output id="monthlyPayment" class="num" dir="ltr">HK$0</output>
-          <span class="sub-unit" data-text="perMonth">/ mo</span>
-        </div>
-        <div class="hero-dti">
-          <span class="muted" data-text="dtiLabel">DTI Ratio</span>
-          <strong id="dtiRatio" class="num" dir="ltr">0.0%</strong>
-          <small class="muted" data-text="dtiCapNote">HKMA cap 50%</small>
-        </div>
-      </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-      <div class="dti-gauge-wrap">
-        <svg id="dtiSvg" viewBox="0 0 600 44" role="img" aria-label="Debt-to-income ratio bar"></svg>
-        <div id="dtiHeadroom" class="muted num"></div>
-      </div>
-
-      <p id="capAlert" class="cap-alert" hidden></p>
-
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="metricEffLtv">Effective LTV / Loan</span>
-          <strong id="valEffLtv" class="num" dir="ltr">80.0% · HK$6.40M</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="metricUpfront">Down Payment + Upfront</span>
-          <strong id="valUpfront" class="num" dir="ltr">HK$1.60M</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="metricMip">HKMC MIP Premium</span>
-          <strong id="valMip" class="num" dir="ltr">HK$69,760</strong>
-          <small id="valMipNote" class="muted"></small>
-        </div>
-        <div class="bd-cell">
-          <span data-text="metricMinIncome">Min. Income (50% DTI)</span>
-          <strong id="valMinIncome" class="num" dir="ltr">HK$58,062</strong>
-        </div>
-      </div>
-
-      <div id="plus2Line" class="sens-line num"></div>
-
-      <div class="action-row">
-        <button id="share" type="button" class="btn-primary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-          <span data-text="share">Share</span>
-        </button>
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="mobile-summary-strip" aria-label="HKMA Mortgage Summary">
+      <div class="ms-item"><span data-text="msPmt">每月供款</span><strong id="msPmtVal">HK$25,146.50</strong></div>
+      <div class="ms-item"><span data-text="msDsr">供款入息比</span><strong id="msDsrVal">41.91%</strong></div>
+      <div class="ms-item"><span data-text="msLoan">按揭貸款額</span><strong id="msLoanVal">HK$5.60M</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <div class="label-row">
-          <label for="price" class="label" data-text="priceLabel">Property Price (HK$ M)</label>
-          <div class="preset-row" role="group" aria-label="Property price presets">
-            <button type="button" class="pill-xs" data-price="6">6M</button>
-            <button type="button" class="pill-xs" data-price="8">8M</button>
-            <button type="button" class="pill-xs" data-price="10">10M</button>
-            <button type="button" class="pill-xs" data-price="12">12M</button>
-            <button type="button" class="pill-xs" data-price="15">15M</button>
-            <button type="button" class="pill-xs" data-price="18">18M</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">按揭條件與家庭入息</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">重設</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="std8mPass" data-text="presetStd8m">標準 $800萬</button>
+          <button type="button" class="chip" data-preset="dsrFail50k" data-text="presetDsrFail">月入 $5萬</button>
+          <button type="button" class="chip" data-preset="highLtv75Mip" data-text="presetHighLtv">75% 成數</button>
+          <button type="button" class="chip" data-preset="lux15m4pct" data-text="presetLux15m">豪宅 $1500萬</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="propertyPriceHkd" data-text="lblPrice">物業樓價／估值（HK$）</label>
+            <input id="propertyPriceHkd" name="propertyPriceHkd" type="text" inputmode="decimal" autocomplete="off" value="8000000.00">
+            <small class="hint" data-text="hintPrice">請輸入正數港元金額（0.01–1,000,000,000，不加逗號）。</small>
           </div>
-        </div>
-        <div class="stepper">
-          <button id="priceDown" type="button" aria-label="-0.5M">−0.5M</button>
-          <input id="price" type="number" inputmode="decimal" min="1" max="100" step="0.1" value="8">
-          <button id="priceUp" type="button" aria-label="+0.5M">+0.5M</button>
-        </div>
-        <input id="priceRange" type="range" min="2" max="30" step="0.2" value="8" aria-label="Property price slider">
-      </div>
-
-      <div class="field">
-        <span class="label" data-text="ltvLabel">Target LTV</span>
-        <div class="ltv-grid" role="group">
-          <button type="button" class="seg-btn" data-ltv="60"><strong>60%</strong></button>
-          <button type="button" class="seg-btn" data-ltv="70"><strong>70%</strong></button>
-          <button type="button" class="seg-btn" data-ltv="75"><strong>75%</strong></button>
-          <button type="button" class="seg-btn" data-ltv="80"><strong>80%</strong></button>
-          <button type="button" class="seg-btn" data-ltv="85"><strong>85%</strong></button>
-          <button type="button" class="seg-btn" data-ltv="90"><strong>90%</strong></button>
-          <button type="button" class="seg-btn seg-max" data-ltv="max"><strong data-text="ltvMax">Max</strong></button>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="label" data-text="buyerModeLabel">Buyer &amp; Occupancy Status</span>
-        <div class="mode-row-3" role="group">
-          <button type="button" class="mode-btn" data-buyer="firstTime" data-text="buyerFirstTime">First-time Self-use (up to 90%)</button>
-          <button type="button" class="mode-btn" data-buyer="nonFirstTime" data-text="buyerNonFirst">Non-first-time Self-use (up to 80%)</button>
-          <button type="button" class="mode-btn" data-buyer="nonSelfUse" data-text="buyerNonSelf">Investment / Corporate (70% max)</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="label" data-text="mipPayLabel">MIP Premium Payment</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-mip-pay="finance" data-text="mipPayFinance">Finance into Loan</button>
-          <button type="button" class="mode-btn" data-mip-pay="upfront" data-text="mipPayUpfront">Pay Upfront</button>
-        </div>
-      </div>
-
-      <div class="num-grid">
-        <div class="field">
-          <label for="rate" class="label" data-text="rateLabel">Interest Rate (% p.a.)</label>
-          <div class="stepper">
-            <button id="rateDown" type="button" aria-label="-0.25%">−0.25</button>
-            <input id="rate" type="number" inputmode="decimal" min="0" max="15" step="0.05" value="3.5">
-            <button id="rateUp" type="button" aria-label="+0.25%">+0.25</button>
+          <div class="field">
+            <label for="ltvPct" data-text="lblLtv">按揭成數 LTV（%）</label>
+            <input id="ltvPct" name="ltvPct" type="text" inputmode="decimal" autocomplete="off" value="70.00">
+            <small class="hint" data-text="hintLtv">0–100%；金管局免按保基準上限 70%。</small>
+          </div>
+          <div class="field">
+            <label for="annualRatePct" data-text="lblRate">按揭年利率（%）</label>
+            <input id="annualRatePct" name="annualRatePct" type="text" inputmode="decimal" autocomplete="off" value="3.50">
+            <small class="hint" data-text="hintRate">支援 0%（免息直線攤還）至 50%。</small>
+          </div>
+          <div class="field">
+            <label for="tenureYears" data-text="lblTenure">還款年期（年）</label>
+            <input id="tenureYears" name="tenureYears" type="text" inputmode="numeric" autocomplete="off" value="30">
+            <small class="hint" data-text="hintTenure">1–30 年任意整數（金管局標準上限 30 年）。</small>
+          </div>
+          <div class="field">
+            <label for="monthlyIncomeHkd" data-text="lblIncome">家庭總月入（HK$）</label>
+            <input id="monthlyIncomeHkd" name="monthlyIncomeHkd" type="text" inputmode="decimal" autocomplete="off" value="60000.00">
+            <small class="hint" data-text="hintIncome">供款與入息比率（DSR）上限為 50%。</small>
+          </div>
+          <div class="field field-wide">
+            <label for="otherDebtHkd" data-text="lblOtherDebt">其他每月債務供款（HK$）</label>
+            <input id="otherDebtHkd" name="otherDebtHkd" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintOtherDebt">選填（預設 0.00）；汽車貸款、私人貸款或信用卡分期將計入 50% DSR。</small>
           </div>
         </div>
 
-        <div class="field">
-          <span class="label" data-text="tenorLabel">Loan Tenor (Years)</span>
-          <div class="pill-row" role="group">
-            <button type="button" class="pill-sm" data-tenor="10">10</button>
-            <button type="button" class="pill-sm" data-tenor="15">15</button>
-            <button type="button" class="pill-sm" data-tenor="20">20</button>
-            <button type="button" class="pill-sm" data-tenor="25">25</button>
-            <button type="button" class="pill-sm" data-tenor="30">30</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">在此瀏覽器保存設定</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">清除已存資料</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">確認清除？</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">HKMA 按揭與 DSR 審查結果</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">複製</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">匯出 CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">分享</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">列印 A4</button>
           </div>
         </div>
 
-        <div class="field">
-          <label for="income" class="label" data-text="incomeLabel">Monthly Income (HK$)</label>
-          <div class="stepper">
-            <button id="incomeDown" type="button" aria-label="-5000">−5k</button>
-            <input id="income" type="number" inputmode="numeric" min="1000" max="5000000" step="1000" value="65000">
-            <button id="incomeUp" type="button" aria-label="+5000">+5k</button>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiPmt">每月按揭供款</span>
+            <strong id="kpiPmtVal" class="kpi-value">HK$25,146.50</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiDsr">供款入息比 (DSR)</span>
+            <strong id="kpiDsrVal" class="kpi-value">41.91%</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiLoan">按揭貸款額</span>
+            <strong id="kpiLoanVal" class="kpi-value">HK$5,600,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiDown">首期金額</span>
+            <strong id="kpiDownVal" class="kpi-value">HK$2,400,000.00</strong>
           </div>
         </div>
 
-        <div class="field">
-          <label for="otherDebt" class="label" data-text="otherDebtLabel">Other Monthly Debt (HK$)</label>
-          <div class="stepper">
-            <button id="debtDown" type="button" aria-label="-1000">−1k</button>
-            <input id="otherDebt" type="number" inputmode="numeric" min="0" max="2000000" step="500" value="0">
-            <button id="debtUp" type="button" aria-label="+1000">+1k</button>
-          </div>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">金管局 70% LTV、50% DSR 與攤還明細</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowLoan">按揭貸款額（四捨五入至整數港元）</dt><dd id="rowLoanVal">—</dd></div>
+            <div><dt data-text="rowDown">首期金額（樓價 − 貸款額）</dt><dd id="rowDownVal">—</dd></div>
+            <div><dt data-text="rowLtvCheck">金管局 70% 標準成數審查</dt><dd id="rowLtvCheckVal">—</dd></div>
+            <div><dt data-text="rowMonthlyPmt">每月按揭供款（本息攤還）</dt><dd id="rowMonthlyPmtVal">—</dd></div>
+            <div><dt data-text="rowTotalDebt">每月總供款（按揭＋其他債務）</dt><dd id="rowTotalDebtVal">—</dd></div>
+            <div><dt data-text="rowDsrCheck">金管局 50% DSR 上限審查</dt><dd id="rowDsrCheckVal">—</dd></div>
+            <div><dt data-text="rowMaxDebt">50% DSR 每月最高可承擔供款</dt><dd id="rowMaxDebtVal">—</dd></div>
+            <div><dt data-text="rowHeadroom">每月 DSR 寬裕度／超出額</dt><dd id="rowHeadroomVal">—</dd></div>
+            <div><dt data-text="rowMinIncome">通過 50% DSR 最低家庭月入</dt><dd id="rowMinIncomeVal">—</dd></div>
+            <div><dt data-text="rowTotalInterest">全期總利息支出</dt><dd id="rowTotalInterestVal">—</dd></div>
+            <div><dt data-text="rowTotalRepay">全期本息總還款額</dt><dd id="rowTotalRepayVal">—</dd></div>
+            <div><dt data-text="rowStressRef">+200 基點利率敏感度參考（壓測已暫停）</dt><dd id="rowStressRefVal">—</dd></div>
+          </dl>
         </div>
-      </div>
-    </section>
 
-    <section class="card matrix-card">
-      <h2 class="matrix-title" data-text="matrixTitle">HKMA LTV Tiers &amp; HKMC MIP Rates</h2>
-      <div class="matrix-grid">
-        <ul id="tierList" class="tier-list">
-          <li data-tier="upTo10M" data-text="tierUpTo10"></li>
-          <li data-tier="band10to1125" data-text="tier10to1125"></li>
-          <li data-tier="band1125to15" data-text="tier1125to15"></li>
-          <li data-tier="band15to1715" data-text="tier15to1715"></li>
-          <li data-tier="over1715" data-text="tierOver1715"></li>
-        </ul>
-        <div class="mip-box">
-          <h3 id="mipBoxTitle" class="mip-sub"></h3>
-          <div id="mipRateList" class="mip-rate-list"></div>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">剪貼簿受限 — 請選取並複製以下內容：</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">關閉</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-      </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">法規依據（HKMA 2024–2026）與適用範圍</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.hkma.gov.hk/eng/news-and-media/press-releases/2024/10/20241016-3/" target="_blank" rel="noopener noreferrer">香港金融管理局 (HKMA) — 2024 年 10 月 16 日起統一物業按揭貸款逆周期宏觀審慎監管措施（70% LTV 上限及 50% DSR 上限）</a></li>
+        <li><a href="https://www.hkma.gov.hk/eng/news-and-media/press-releases/2024/02/20240228-3/" target="_blank" rel="noopener noreferrer">香港金融管理局 (HKMA) — 2024 年 2 月 28 日起暫停物業按揭貸款利率壓力測試要求（+200 基點）</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; HK Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Hong Kong Scope &amp; 2025–2026 Rule Basis</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">關於</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">關閉</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>hk-hkma-mortgage-2026</code> · <span id="activeVersion">v004</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="hk-mortgage-stress.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">連網開啟時自動檢查更新</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">檢查更新</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-mortgage-stress&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

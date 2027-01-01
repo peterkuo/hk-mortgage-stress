@@ -1,0 +1,74 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "HKMA propertyPriceHkd strict positive HKD parser (0.01..1000000000.00, 2dp cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "propertyPriceField": {
+      "kind": "field",
+      "basis": "Property price must be > 0 HKD, ungrouped, <= 2 decimal places",
+      "regional": true
+    },
+    "ltvPctField": {
+      "kind": "field",
+      "basis": "LTV ratio must be within 0.00..100.00%",
+      "regional": true
+    },
+    "annualRateField": {
+      "kind": "field",
+      "basis": "Annual interest rate must be >= 0.00% (0.00% accepted without fallback to 3.50%)",
+      "regional": true
+    },
+    "tenureYearsField": {
+      "kind": "field",
+      "basis": "Tenure must be integer 1..30 years (arbitrary integer years accepted without snapping to 30)",
+      "regional": true
+    },
+    "monthlyIncomeField": {
+      "kind": "field",
+      "basis": "Monthly income must be > 0 HKD, ungrouped, <= 2 decimal places",
+      "regional": true
+    },
+    "otherDebtField": {
+      "kind": "field",
+      "basis": "Other monthly debt must be >= 0.00 HKD, ungrouped, <= 2 decimal places",
+      "regional": true
+    },
+    "ltv70CapCliff": {
+      "kind": "boundary",
+      "basis": "HKMA Oct 2024 standardized 70% LTV baseline cap: <= 70.00% PASS, > 70.00% FAIL (needs MIP)",
+      "regional": true
+    },
+    "dsr50CapCliff": {
+      "kind": "boundary",
+      "basis": "HKMA 50% DSR limit cliff on HK$25,146.50 payment: income 50,287 -> 50.01% FAIL; income >= 50,293 -> <= 50.00% PASS",
+      "regional": true
+    },
+    "zeroRateCliff": {
+      "kind": "boundary",
+      "basis": "0% interest rate uses exact straight-line principal / n without falsy fallback to 3.5%",
+      "regional": true
+    }
+  }
+}

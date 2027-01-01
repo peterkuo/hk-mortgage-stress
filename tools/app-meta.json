@@ -1,0 +1,72 @@
+{
+  "slug": "hk-mortgage-stress",
+  "region": "HK",
+  "modelFamily": "M12",
+  "defaultLang": "zh-HK",
+  "themeColor": "#1f4e5b",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "HK Mortgage LTV & DSR",
+  "displayNameZh": "香港按揭成數與供款入息比",
+  "shortName": "HK Mortgage LTV",
+  "descriptionEn": "Calculate Hong Kong HKMA 70% LTV cap, 50% Debt Servicing Ratio (DSR) limit, monthly amortization payment (including 0% rate and 1–30 year tenures), and +200 bps sensitivity reference offline.",
+  "langs": ["zh-HK", "zh-TW", "en"],
+  "presets": {
+    "std8mPass": {
+      "propertyPriceHkd": "8000000.00",
+      "ltvPct": "70.00",
+      "annualRatePct": "3.50",
+      "tenureYears": "30",
+      "monthlyIncomeHkd": "60000.00",
+      "otherDebtHkd": "0.00"
+    },
+    "dsrFail50k": {
+      "propertyPriceHkd": "8000000.00",
+      "ltvPct": "70.00",
+      "annualRatePct": "3.50",
+      "tenureYears": "30",
+      "monthlyIncomeHkd": "50000.00",
+      "otherDebtHkd": "0.00"
+    },
+    "highLtv75Mip": {
+      "propertyPriceHkd": "8000000.00",
+      "ltvPct": "75.00",
+      "annualRatePct": "3.50",
+      "tenureYears": "30",
+      "monthlyIncomeHkd": "80000.00",
+      "otherDebtHkd": "0.00"
+    },
+    "lux15m4pct": {
+      "propertyPriceHkd": "15000000.00",
+      "ltvPct": "70.00",
+      "annualRatePct": "4.00",
+      "tenureYears": "30",
+      "monthlyIncomeHkd": "100000.00",
+      "otherDebtHkd": "0.00"
+    }
+  },
+  "directoryNames": {
+    "en": "HK Mortgage LTV & MIP (Hong Kong)",
+    "zh-TW": "香港按揭成數與按保保費",
+    "zh-CN": "香港按揭成数与按保保费",
+    "ja": "香港住宅ローンLTV・保険料試算",
+    "ko": "홍콩 모기지 LTV·보험료 계산기",
+    "es": "Hipoteca Hong Kong: LTV y MIP",
+    "pt": "Hipoteca Hong Kong: LTV e MIP",
+    "fr": "Prêt immo Hong Kong : LTV et MIP",
+    "de": "Hypotheken-LTV & MIP (Hongkong)",
+    "it": "Mutuo Hong Kong: LTV e MIP",
+    "ru": "Ипотека Гонконга: LTV и MIP",
+    "tr": "Hong Kong Konut Kredisi LTV ve MIP",
+    "ar": "حاسبة الرهن العقاري LTV والتأمين (هونغ كونغ)",
+    "hi": "हांगकांग मॉर्गेज LTV व बीमा कैलकुলেটর",
+    "bn": "হংকং মর্টগেজ LTV ও বীমা ক্যালকুলেটর",
+    "id": "Kalkulator KPR Hong Kong (LTV & MIP)",
+    "vi": "Tính vay mua nhà Hồng Kông (LTV & MIP)",
+    "th": "คำนวณสินเชื่อบ้านฮ่องกง (LTV & MIP)"
+  },
+  "lawScopeZh": "香港金融管理局（HKMA）2024 年 10 月 16 日起統一之 70% 標準按揭成數上限、50% 供款與入息比率（DSR）上限（暫停 +200 基點強制壓力測試）、1–30 年任意整數還款年期與 0% 利率精確整數分攤還試算之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "香港 HKMA 70% LTV 上限、50% DSR 審查、精確月供攤還與 +200 bps 利率敏感度即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（每月供款、DSR 比率、貸款額）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算香港金管局 70% 成數上限、50% 供款入息比與最低家庭月入需求",
+  "desktopReasonZh": "桌面瀏覽器核對 HKMA 70% LTV、50% DSR 上限、總利息支出、+200 bps 敏感度與 A4 列印存檔"
+}
